@@ -23,7 +23,9 @@ async def send_wz_bind_list_msg(bot: Bot, ev: Event):
     for index, uid in enumerate(uid_list, 1):
         mark = "（当前）" if index == 1 else ""
         lines.append(f"{index}. {uid}{mark}")
-    lines.append("发送 王者切换UID<UID> 可切换当前账号，王者删除UID<UID> 可解绑。")
+    lines.append(
+        "发送 王者切换UID<UID> 可切换当前账号，王者删除UID<UID> 可解绑。"
+    )
     return await bot.send("\n".join(lines))
 
 
@@ -46,7 +48,9 @@ async def send_wz_link_uid_msg(bot: Bot, ev: Event):
     qid = ev.user_id
     await bot.logger.info("[wzry] [绑定/解绑]UserID: {}".format(qid))
 
-    if "列表" in ev.command or ("绑定" in ev.command and ev.text.strip() == "列表"):
+    if "列表" in ev.command or (
+        "绑定" in ev.command and ev.text.strip() == "列表"
+    ):
         return await send_wz_bind_list_msg(bot, ev)
 
     uid = ev.text.strip()
