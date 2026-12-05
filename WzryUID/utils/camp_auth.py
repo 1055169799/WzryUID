@@ -124,7 +124,11 @@ def get_default_uid() -> Optional[str]:
     accounts = pool.get('accounts', {})
     # 优先标记为全局默认的账号
     for uid, auth in accounts.items():
-        if auth.get('isGlobalDefault') and auth.get('token'):
+        if (
+            auth.get('isGlobalDefault')
+            and auth.get('token')
+            and not auth.get('authInvalid')
+        ):
             return str(uid)
     # 兜底：任意一个有 token 的账号
     for uid, auth in accounts.items():
@@ -134,7 +138,11 @@ def get_default_uid() -> Optional[str]:
 
 
 def load_auth(uid: str) -> Optional[Dict[str, str]]:
-    """按营地 ID 从 WzryUID 自己的账号池加载登录态。"""
+    """按营地 ID 加载登录态；本人没有登录态时回退账号池的公共登录态。
+
+    查询目标写在请求 body 的 friendUserId 里，header 的 token/userId 只代表
+    “谁在查”。所以只绑定、没登录过的用户也能用公共 CK 查到自己的数据。
+    """
     if not AUTH_POOL_PATH.exists():
         logger.warning(f'[WzryUID] 账号池不存在: {AUTH_POOL_PATH}')
         return None
@@ -145,11 +153,20 @@ def load_auth(uid: str) -> Optional[Dict[str, str]]:
         return None
     accounts = pool.get('accounts', {})
     auth = accounts.get(str(uid))
-    if not auth or not auth.get('token'):
-        logger.warning(f'[WzryUID] 账号池中无 uid={uid} 的登录态')
-        return None
+    used_uid = str(uid)
+    if not auth or not auth.get('token') or auth.get('authInvalid'):
+        fallback_uid = get_default_uid()
+        if not fallback_uid:
+            logger.warning(f'[WzryUID] 账号池中无 uid={uid} 的登录态，且无可用公共登录态')
+            return None
+        auth = accounts.get(str(fallback_uid))
+        used_uid = str(fallback_uid)
+        if not auth or not auth.get('token') or auth.get('authInvalid'):
+            logger.warning(f'[WzryUID] 公共登录态 {fallback_uid} 不可用')
+            return None
+        logger.debug(f'[WzryUID] uid={uid} 无本人登录态，改用公共登录态 {fallback_uid}')
     return {
-        'userId': str(auth.get('userId') or uid),
+        'userId': str(auth.get('userId') or used_uid),
         'token': str(auth['token']),
         'userKey': str(auth.get('userKey') or ''),
     }
