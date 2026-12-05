@@ -19,6 +19,14 @@
         "need_admin": false
       },
       {
+        "name": "王者绑定列表",
+        "desc": "查看已绑定的王者UID及当前账号",
+        "eg": "王者绑定列表",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
         "name": "王者删除uid",
         "desc": "删除你的王者UID",
         "eg": "王者删除uid123456",

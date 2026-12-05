@@ -1,1 +1,1 @@
-WzryUID_version = '0.4.0'
+WzryUID_version = '0.4.1'
