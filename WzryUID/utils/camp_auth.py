@@ -157,14 +157,18 @@ def load_auth(uid: str) -> Optional[Dict[str, str]]:
     if not auth or not auth.get('token') or auth.get('authInvalid'):
         fallback_uid = get_default_uid()
         if not fallback_uid:
-            logger.warning(f'[WzryUID] 账号池中无 uid={uid} 的登录态，且无可用公共登录态')
+            logger.warning(
+                f'[WzryUID] 账号池中无 uid={uid} 的登录态，且无可用公共登录态'
+            )
             return None
         auth = accounts.get(str(fallback_uid))
         used_uid = str(fallback_uid)
         if not auth or not auth.get('token') or auth.get('authInvalid'):
             logger.warning(f'[WzryUID] 公共登录态 {fallback_uid} 不可用')
             return None
-        logger.debug(f'[WzryUID] uid={uid} 无本人登录态，改用公共登录态 {fallback_uid}')
+        logger.debug(
+            f'[WzryUID] uid={uid} 无本人登录态，改用公共登录态 {fallback_uid}'
+        )
     return {
         'userId': str(auth.get('userId') or used_uid),
         'token': str(auth['token']),
